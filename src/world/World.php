@@ -345,6 +345,14 @@ class World implements ChunkManager{
 	 */
 	private array $chunkPopulationRequestQueueIndex = [];
 
+	/**
+	 * @var int[]
+	 * @phpstan-var array<int, int>
+	 */
+	private array $serverSoundHandleIdMap = [];
+
+	private static int $nextSoundHandleId = 0;
+
 	private readonly GeneratorExecutor $generatorExecutor;
 
 	private bool $autoSave = true;
@@ -718,6 +726,32 @@ class World implements ChunkManager{
 				NetworkBroadcastUtils::broadcastPackets($this->filterViewersForPosition($pos, $players), $pk);
 			}
 		}
+	}
+
+	/**
+	 * @internal This methoud should belong to NetworkSession, but we can't make it because it would be a BC break. So we keep it here for now.
+	 */
+	public function getNextSoundHandleId(Vector3 $pos) : int{
+		$key = self::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
+		$selectedId = self::$nextSoundHandleId++;
+		$this->serverSoundHandleIdMap[$key] = $selectedId;
+		return $selectedId;
+	}
+
+	/**
+	 * @internal
+	 */
+	public function getSoundHandleId(Vector3 $pos) : ?int{
+		$key = self::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
+		return $this->serverSoundHandleIdMap[$key] ?? null;
+	}
+
+	/**
+	 * @internal
+	 */
+	public function removeSoundHandleId(Vector3 $pos) : void{
+		$key = self::blockHash($pos->getFloorX(), $pos->getFloorY(), $pos->getFloorZ());
+		unset($this->serverSoundHandleIdMap[$key]);
 	}
 
 	/**
@@ -3366,7 +3400,8 @@ class World implements ChunkManager{
 		$chunkHash = World::chunkHash($chunkX, $chunkZ);
 		$this->addChunkHashToPopulationRequestQueue($chunkHash);
 		/** @phpstan-var PromiseResolver<Chunk> $resolver */
-		$resolver = $this->chunkPopulationRequestMap[$chunkHash] = new PromiseResolver();
+		$resolver = new PromiseResolver();
+		$this->chunkPopulationRequestMap[$chunkHash] = $resolver;
 		if($associatedChunkLoader === null){
 			$temporaryLoader = new class implements ChunkLoader{};
 			$this->registerChunkLoader($temporaryLoader, $chunkX, $chunkZ);
@@ -3421,7 +3456,10 @@ class World implements ChunkManager{
 		$this->unregisterChunkLoader($temporaryChunkLoader, $chunkX, $chunkZ);
 		if($chunk !== null && $chunk->isPopulated()){
 			//chunk is already populated; return a pre-resolved promise that will directly fire callbacks assigned
-			$resolver ??= new PromiseResolver();
+			if($resolver === null){
+				/** @phpstan-var PromiseResolver<Chunk> $resolver */
+				$resolver = new PromiseResolver();
+			}
 			unset($this->chunkPopulationRequestMap[$chunkHash]);
 			$resolver->resolve($chunk);
 			return [$resolver, false];
@@ -3494,6 +3532,7 @@ class World implements ChunkManager{
 
 			$this->activeChunkPopulationTasks[$chunkHash] = true;
 			if($resolver === null){
+				/** @phpstan-var PromiseResolver<Chunk> $resolver */
 				$resolver = new PromiseResolver();
 				$this->chunkPopulationRequestMap[$chunkHash] = $resolver;
 			}
