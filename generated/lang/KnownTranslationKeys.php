@@ -688,4 +688,5 @@ final class KnownTranslationKeys{
 	public const WHITELIST_WARNING = "whitelist_warning";
 	public const YOU_HAVE_FINISHED = "you_have_finished";
 	public const YOU_HAVE_TO_ACCEPT_THE_LICENSE = "you_have_to_accept_the_license";
+	public const POCKETMINE_PERMISSION_COMMAND_RELOAD = "pocketmine.permission.command.reload";
 }

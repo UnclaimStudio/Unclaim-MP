@@ -673,4 +673,12 @@ class PluginManager{
 		HandlerListManager::global()->getListFor($event)->register($registeredListener);
 		return $registeredListener;
 	}
+	public function reloadPlugin(Plugin $plugin) : void{
+		try{
+			$this->disablePlugin($plugin);
+			$this->enablePlugin($plugin);
+		} catch(PluginException $e){
+			throw new PluginException($e->getMessage());
+		}
+	}
 }

@@ -691,5 +691,6 @@ final class KnownTranslationParameterInfo{
 		Keys::WHITELIST_WARNING => [],
 		Keys::YOU_HAVE_FINISHED => [],
 		Keys::YOU_HAVE_TO_ACCEPT_THE_LICENSE => ["0"],
+		Keys::POCKETMINE_PERMISSION_COMMAND_RELOAD => [],
 	];
 }
