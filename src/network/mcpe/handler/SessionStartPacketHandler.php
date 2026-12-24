@@ -36,7 +36,8 @@ final class SessionStartPacketHandler extends PacketHandler{
 	 */
 	public function __construct(
 		private NetworkSession $session,
-		private \Closure $onSuccess
+		private \Closure $onSuccess,
+		private SCTPRecoveryProfile $recoveryProfile = SCTPRecoveryProfile::FAST
 	){}
 
 	public function handleRequestNetworkSettings(RequestNetworkSettingsPacket $packet) : bool{
@@ -54,7 +55,7 @@ final class SessionStartPacketHandler extends PacketHandler{
 			false,
 			0,
 			0,
-			SCTPRecoveryProfile::FAST
+			$this->recoveryProfile
 		));
 		($this->onSuccess)();
 
