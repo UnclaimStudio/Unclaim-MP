@@ -674,6 +674,7 @@ class PluginManager{
 		return $registeredListener;
 	}
 	public function reloadPlugin(Plugin $plugin) : void{
+		if(!$plugin->isEnabled()){return;}
 		try{
 			$this->disablePlugin($plugin);
 			$this->enablePlugin($plugin);
