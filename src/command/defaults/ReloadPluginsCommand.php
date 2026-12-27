@@ -1,0 +1,63 @@
+<?php
+
+/*
+ *
+ *  ____            _        _   __  __ _                  __  __ ____
+ * |  _ \ ___   ___| | _____| |_|  \/  (_)_ __   ___      |  \/  |  _ \
+ * | |_) / _ \ / __| |/ / _ \ __| |\/| | | '_ \ / _ \_____| |\/| | |_) |
+ * |  __/ (_) | (__|   <  __/ |_| |  | | | | | |  __/_____| |  | |  __/
+ * |_|   \___/ \___|_|\_\___|\__|_|  |_|_|_| |_|\___|     |_|  |_|_|
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * @author PocketMine Team
+ * @link http://www.pocketmine.net/
+ *
+ *
+ */
+
+declare(strict_types=1);
+
+namespace pocketmine\command\defaults;
+
+use pocketmine\command\CommandSender;
+use pocketmine\permission\DefaultPermissionNames;
+use pocketmine\Server;
+use pocketmine\utils\TextFormat;
+
+
+/**
+ * @todo Add translatation
+ */
+class ReloadPluginsCommand extends VanillaCommand{
+
+	public function __construct(){
+		parent::__construct(
+			"reload",
+			"Reloads plugins",
+			/** @lang text */
+			"/reload <plugin>",
+			[]);
+		$this->setPermission(DefaultPermissionNames::COMMAND_RELOAD_PLUGIN);
+	}
+
+	public function execute(CommandSender $sender, string $commandLabel, array $args){
+		$pluginManager = Server::getInstance()->getPluginManager();
+		if(isset($args[0])){
+			$plugin = $pluginManager->getPlugin($args[0]);
+			if($plugin !== null){
+				$pluginManager->reloadPlugin($plugin);
+				$sender->sendMessage("Plugin reloaded.");
+			} else {
+				$sender->sendMessage("Plugin not found.\nExecute " . TextFormat::GREEN . "/pl" . TextFormat::RESET . " to see all available plugins.");
+			}
+		}
+		else {
+			$sender->sendMessage(TextFormat::RED . "Usage: /reload <plugin>");
+		}
+		return true;
+	}
+}
